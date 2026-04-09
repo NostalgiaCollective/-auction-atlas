@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auction Atlas — School Silent Auction Playbook</title>
+  <meta name="description" content="A proven system for running school silent auctions that actually raise money. Built by a parent who raised $19,718 across 3 auctions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── CSS Custom Properties ──────────────────────────────────────────── */
+    :root {
+      --bg:          #09090b;
+      --surface:     #18181b;
+      --surface-2:   #27272a;
+      --border:      #3f3f46;
+      --border-soft: rgba(63,63,70,0.5);
+      --green:       #10b981;
+      --green-dim:   rgba(16,185,129,0.15);
+      --green-glow:  0 0 24px rgba(16,185,129,0.35);
+      --green-glow-lg: 0 0 60px rgba(16,185,129,0.2);
+      --text-1:      #fafafa;
+      --text-2:      #a1a1aa;
+      --text-3:      #71717a;
+      --radius:      10px;
+      --radius-lg:   16px;
+      --font:        'Inter', sans-serif;
+    }
+
+    /* ── Reset & Base ───────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-1);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Utilities ──────────────────────────────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* ── Entrance Animations ────────────────────────────────────────────── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s cubic-bezier(.16,1,.3,1), transform 0.65s cubic-bezier(.16,1,.3,1);
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up.delay-1 { transition-delay: 0.1s; }
+    .fade-up.delay-2 { transition-delay: 0.2s; }
+    .fade-up.delay-3 { transition-delay: 0.3s; }
+    .fade-up.delay-4 { transition-delay: 0.4s; }
+    .fade-up.delay-5 { transition-delay: 0.5s; }
+    .fade-up.delay-6 { transition-delay: 0.6s; }
+
+    /* ── Buttons ────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 28px;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--green);
+      color: #000;
+      box-shadow: 0 0 0 0 rgba(16,185,129,0);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: var(--green-glow);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--green);
+      color: var(--green);
+      transform: translateY(-1px);
+    }
+    .btn-outline-green {
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+    .btn-outline-green:hover {
+      background: var(--green-dim);
+      transform: translateY(-2px);
+      box-shadow: var(--green-glow);
+    }
+
+    /* ── Diagonal Divider ───────────────────────────────────────────────── */
+    .diagonal-divider {
+      width: 100%;
+      height: 80px;
+      overflow: hidden;
+      position: relative;
+    }
+    .diagonal-divider::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: -5%; right: -5%;
+      height: 100%;
+      background: var(--surface);
+      transform: skewY(-2deg);
+      transform-origin: bottom left;
+    }
+    .diagonal-divider.to-bg::after { background: var(--bg); }
+    .diagonal-divider.to-surface::after { background: var(--surface); }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  1. NAV                                                               */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
+      border-bottom: 1px solid transparent;
+    }
+    #nav.scrolled {
+      background: rgba(9,9,11,0.75);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-bottom-color: var(--border-soft);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+    .nav-logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--green);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: #000;
+      flex-shrink: 0;
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  2. HERO                                                              */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+      overflow: hidden;
+    }
+    /* Dot-grid background texture */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 30%, transparent 100%);
+      pointer-events: none;
+    }
+    /* Green ambient glow */
+    #hero::after {
+      content: '';
+      position: absolute;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse at center, rgba(16,185,129,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid rgba(16,185,129,0.4);
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green);
+      background: rgba(16,185,129,0.08);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero-label::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+    .hero-headline {
+      font-size: clamp(2.25rem, 6vw, 4.25rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      color: var(--text-1);
+      max-width: 800px;
+      margin: 0 auto 20px;
+    }
+    .hero-headline em {
+      font-style: normal;
+      color: var(--green);
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--text-2);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.65;
+      font-weight: 400;
+    }
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 64px;
+    }
+    .hero-scroll-link {
+      font-size: 0.875rem;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+      transition: color 0.2s, border-color 0.2s;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .hero-scroll-link:hover { color: var(--text-2); border-color: var(--text-2); }
+
+    /* Floating stat badges */
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .stat-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      text-align: left;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      cursor: default;
+    }
+    .stat-badge:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16,185,129,0.4);
+      box-shadow: var(--green-glow);
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-3);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    /* Stagger hover animations */
+    .stat-badge:nth-child(1) { animation: float-1 6s ease-in-out infinite; }
+    .stat-badge:nth-child(2) { animation: float-2 7s ease-in-out infinite; }
+    .stat-badge:nth-child(3) { animation: float-1 5.5s ease-in-out infinite; }
+    .stat-badge:nth-child(4) { animation: float-2 6.5s ease-in-out infinite; }
+    @keyframes float-1 {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes float-2 {
+      0%, 100% { transform: translateY(-3px); }
+      50% { transform: translateY(3px); }
+    }
+    .stat-badge:hover { animation: none; }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  3. PROBLEM SECTION                                                   */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #problem {
+      position: relative;
+      background: var(--surface);
+      padding: 100px 0;
+      overflow: hidden;
+    }
+    #problem::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+    /* Diagonal accent line */
+    #problem::after {
+      content: '';
+      position: absolute;
+      top: -60px; right: -100px;
+      width: 300px; height: 300px;
+      background: radial-gradient(ellipse at center, rgba(16,185,129,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .problem-header {
+      max-width: 520px;
+      margin-bottom: 64px;
+    }
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .section-headline {
+      font-size: clamp(1.875rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.0625rem;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+    .pain-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .pain-block {
+      padding: 32px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border-soft);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .pain-block::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--green);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .pain-block:hover {
+      border-color: rgba(16,185,129,0.3);
+      background: rgba(16,185,129,0.04);
+    }
+    .pain-block:hover::before { opacity: 1; }
+    .pain-number {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-3);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .pain-title {
+      font-size: 1.1875rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .pain-desc {
+      font-size: 0.9375rem;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  4. SIX-PHASE SYSTEM                                                  */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #phases {
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    #phases::before {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 400px; height: 400px;
+      background: radial-gradient(ellipse at bottom right, rgba(16,185,129,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .phases-header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 72px;
+    }
+    /* Vertical timeline */
+    .timeline {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 28px;
+      bottom: 28px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--green) 0%, rgba(16,185,129,0.3) 60%, transparent 100%);
+    }
+    .phase-node {
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      padding: 0 0 40px 0;
+      position: relative;
+    }
+    .phase-node:last-child { padding-bottom: 0; }
+    .phase-dot {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .phase-node:hover .phase-dot {
+      border-color: var(--green);
+      background: var(--green-dim);
+      box-shadow: var(--green-glow);
+    }
+    .phase-num {
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: var(--text-3);
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+    .phase-icon {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .phase-content {
+      padding: 12px 0 0;
+      flex: 1;
+    }
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .phase-node:hover .phase-card {
+      border-color: rgba(16,185,129,0.3);
+      transform: translateX(4px);
+    }
+    .phase-name {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      margin-bottom: 6px;
+    }
+    .phase-desc {
+      font-size: 0.9rem;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    /* Angled connector arrows between phases */
+    .phase-node:not(:last-child) .phase-card::after {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 1px;
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  5. WHAT'S INSIDE                                                     */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #inside {
+      padding: 100px 0;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+    #inside::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(16,185,129,0.04) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .inside-header {
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto 56px;
+    }
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2px;
+      max-width: 820px;
+      margin: 0 auto 48px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 24px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.015);
+      border: 1px solid transparent;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .check-item:hover {
+      background: rgba(16,185,129,0.05);
+      border-color: rgba(16,185,129,0.2);
+    }
+    .check-icon {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green-dim);
+      border: 1px solid rgba(16,185,129,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      box-shadow: 0 0 10px rgba(16,185,129,0.2);
+    }
+    .check-icon svg { width: 12px; height: 12px; }
+    .check-text {
+      font-size: 0.9375rem;
+      color: var(--text-2);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .check-text strong {
+      color: var(--text-1);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .inside-cta { text-align: center; }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  6. PROOF SECTION                                                     */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #proof {
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    #proof::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse at center, rgba(16,185,129,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .proof-header {
+      text-align: center;
+      max-width: 540px;
+      margin: 0 auto 56px;
+    }
+    .proof-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .proof-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s, box-shadow 0.25s;
+    }
+    .proof-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16,185,129,0.4);
+      box-shadow: var(--green-glow);
+    }
+    .proof-card.featured {
+      border-color: rgba(16,185,129,0.5);
+      background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, var(--surface) 60%);
+    }
+    .proof-card.featured::before {
+      content: 'COMBINED TOTAL';
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.12em;
+      background: var(--green-dim);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 100px;
+      padding: 4px 10px;
+    }
+    .proof-auction-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 20px;
+    }
+    .proof-raised {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .proof-raised-label {
+      font-size: 0.8rem;
+      color: var(--text-3);
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .proof-metrics {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .proof-metric { flex: 1; min-width: 80px; }
+    .proof-metric-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-1);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .proof-metric-label {
+      font-size: 0.7rem;
+      color: var(--text-3);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .proof-goal-bar {
+      margin-top: 24px;
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .proof-goal-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 100px;
+      transition: width 1.2s cubic-bezier(.16,1,.3,1);
+      width: 0%;
+    }
+    .proof-goal-fill.animated { width: var(--fill-width); }
+    .proof-goal-label {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      color: var(--text-3);
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  7. ABOUT SECTION                                                     */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #about {
+      padding: 80px 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .about-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      max-width: 640px;
+    }
+    .about-avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #000;
+      flex-shrink: 0;
+    }
+    .about-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .about-name {
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .about-bio {
+      font-size: 1rem;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  8. COURSE TEASER                                                     */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #course {
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .course-inner {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .course-card {
+      position: relative;
+      padding: 56px 40px;
+      border-radius: 20px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    /* Animated gradient border */
+    .course-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--green), #0d9488, #059669, var(--green));
+      background-size: 300% 300%;
+      animation: grad-shift 6s ease infinite;
+      z-index: -1;
+    }
+    @keyframes grad-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .course-coming-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid rgba(16,185,129,0.4);
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--green);
+      background: rgba(16,185,129,0.1);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .course-headline {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .course-desc {
+      font-size: 1.0625rem;
+      color: var(--text-2);
+      line-height: 1.65;
+      max-width: 500px;
+      margin: 0 auto 32px;
+    }
+    .course-price-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      margin-bottom: 32px;
+    }
+    .course-price {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: -0.03em;
+    }
+    .course-price-meta {
+      text-align: left;
+    }
+    .course-price-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .course-price-note {
+      font-size: 0.75rem;
+      color: var(--text-3);
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  9. FINAL CTA                                                         */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #final-cta {
+      padding: 120px 0;
+      position: relative;
+      text-align: center;
+      overflow: hidden;
+      background: var(--surface);
+      border-top: 1px solid var(--border-soft);
+    }
+    #final-cta::before {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse at center, rgba(16,185,129,0.14) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    #final-cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+    .final-cta-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .final-headline {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .final-sub {
+      font-size: 1.125rem;
+      color: var(--text-2);
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+    .final-btn-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .final-btn-glow {
+      position: absolute;
+      inset: -12px;
+      border-radius: 20px;
+      background: radial-gradient(ellipse at center, rgba(16,185,129,0.25) 0%, transparent 70%);
+      pointer-events: none;
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+    @keyframes glow-pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  10. FOOTER                                                           */
+    /* ────────────────────────────────────────────────────────────────────── */
+    #footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--border-soft);
+    }
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .footer-links a {
+      font-size: 0.8125rem;
+      color: var(--text-3);
+      transition: color 0.2s;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-links a:hover { color: var(--text-2); }
+    .footer-copy {
+      font-size: 0.8125rem;
+      color: var(--text-3);
+    }
+    .footer-made {
+      font-size: 0.75rem;
+      color: var(--text-3);
+      opacity: 0.6;
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  RESPONSIVE — 768px                                                   */
+    /* ────────────────────────────────────────────────────────────────────── */
+    @media (min-width: 768px) {
+      .pain-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .checklist {
+        grid-template-columns: 1fr 1fr;
+      }
+      .proof-cards {
+        grid-template-columns: 1fr 1fr;
+      }
+      .proof-card.featured {
+        grid-column: 1 / -1;
+      }
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+      }
+      .timeline::before {
+        left: 36px;
+      }
+      .phase-dot {
+        width: 72px;
+        height: 72px;
+      }
+    }
+
+    /* ────────────────────────────────────────────────────────────────────── */
+    /*  RESPONSIVE — 1024px                                                  */
+    /* ────────────────────────────────────────────────────────────────────── */
+    @media (min-width: 1024px) {
+      .proof-cards {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .proof-card.featured {
+        grid-column: auto;
+      }
+      .proof-card.featured {
+        position: relative;
+        top: -8px;
+        border-width: 2px;
+      }
+      .about-inner {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 32px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ────────────────────────────── NAV ──────────────────────────────── -->
+  <header id="nav" role="banner">
+    <div class="container">
+      <nav class="nav-inner" aria-label="Main navigation">
+        <a href="/" class="nav-logo" aria-label="Auction Atlas home">
+          <span class="nav-logo-mark" aria-hidden="true">A</span>
+          Auction Atlas
+        </a>
+        <a
+          href="https://payhip.com/b/vMpeL"
+          class="btn btn-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Get the Free Playbook (opens in new tab)"
+        >
+          Get the Free Playbook
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ───────────────────────────── HERO ────────────────────────────── -->
+    <section id="hero" aria-labelledby="hero-headline">
+      <div class="container">
+        <div class="hero-inner">
+
+          <div class="hero-label fade-up visible" aria-hidden="true">
+            Free Playbook — Instant Download
+          </div>
+
+          <h1 class="hero-headline fade-up visible delay-1" id="hero-headline">
+            Run a school auction<br>that <em>actually</em> raises money.
+          </h1>
+
+          <p class="hero-sub fade-up visible delay-2">
+            A proven system from a real parent who raised $19,718 across three school auctions — largely solo, with no prior experience.
+          </p>
+
+          <div class="hero-ctas fade-up visible delay-3">
+            <a
+              href="https://payhip.com/b/vMpeL"
+              class="btn btn-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="font-size:1.0625rem; padding: 14px 36px; min-height:56px;"
+            >
+              Download the Free Playbook
+            </a>
+            <a href="#proof" class="hero-scroll-link">See the results ↓</a>
+          </div>
+
+          <div class="hero-stats fade-up visible delay-4" role="list" aria-label="Key results">
+            <div class="stat-badge" role="listitem">
+              <div class="stat-value">$19,718</div>
+              <div class="stat-label">Total raised</div>
+            </div>
+            <div class="stat-badge" role="listitem">
+              <div class="stat-value">188</div>
+              <div class="stat-label">Items sold</div>
+            </div>
+            <div class="stat-badge" role="listitem">
+              <div class="stat-value">97%</div>
+              <div class="stat-label">Sell-through rate</div>
+            </div>
+            <div class="stat-badge" role="listitem">
+              <div class="stat-value">3</div>
+              <div class="stat-label">Auctions run</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── PROBLEM ──────────────────────────────── -->
+    <section id="problem" aria-labelledby="problem-headline">
+      <div class="container">
+        <div class="problem-header fade-up">
+          <p class="section-eyebrow">Sound familiar?</p>
+          <h2 class="section-headline" id="problem-headline">You got volunteered.<br>Now what?</h2>
+          <p class="section-sub">
+            Running a school auction looks simple until you're doing it. Then it's emails everywhere, a committee that disappeared, and three weeks until showtime.
+          </p>
+        </div>
+
+        <div class="pain-grid">
+          <div class="pain-block fade-up delay-1">
+            <div class="pain-number">01</div>
+            <div class="pain-title">Nobody trained you for this.</div>
+            <p class="pain-desc">You're googling "how to run a silent auction" at 11pm and hoping the first result has the answers.</p>
+          </div>
+          <div class="pain-block fade-up delay-2">
+            <div class="pain-number">02</div>
+            <div class="pain-title">The spreadsheet is chaos.</div>
+            <p class="pain-desc">Items are scattered across emails, texts, and sticky notes. Donors are falling through the cracks.</p>
+          </div>
+          <div class="pain-block fade-up delay-3">
+            <div class="pain-number">03</div>
+            <div class="pain-title">You're doing it alone.</div>
+            <p class="pain-desc">The "committee" is two people who said maybe. One of them has a hockey tournament that weekend.</p>
+          </div>
+          <div class="pain-block fade-up delay-4">
+            <div class="pain-number">04</div>
+            <div class="pain-title">The auction leaves money on the table.</div>
+            <p class="pain-desc">No system means no momentum. Items are priced wrong, listings are weak, and bidders lose interest.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── SIX PHASES ───────────────────────────── -->
+    <section id="phases" aria-labelledby="phases-headline">
+      <div class="container">
+        <div class="phases-header fade-up">
+          <p class="section-eyebrow">The Framework</p>
+          <h2 class="section-headline" id="phases-headline">The Six-Phase System</h2>
+          <p class="section-sub" style="text-align:center;">A step-by-step framework that turns chaos into a fundraising machine.</p>
+        </div>
+
+        <div class="timeline" role="list" aria-label="Six phases">
+
+          <div class="phase-node fade-up delay-1" role="listitem">
+            <div class="phase-dot" aria-hidden="true">
+              <span class="phase-num">01</span>
+              <span class="phase-icon">🏗️</span>
+            </div>
+            <div class="phase-content">
+              <div class="phase-card">
+                <div class="phase-name">Foundations</div>
+                <p class="phase-desc">Set a real goal, build your timeline, choose and configure your auction platform before the chaos begins.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="phase-node fade-up delay-2" role="listitem">
+            <div class="phase-dot" aria-hidden="true">
+              <span class="phase-num">02</span>
+              <span class="phase-icon">🤝</span>
+            </div>
+            <div class="phase-content">
+              <div class="phase-card">
+                <div class="phase-name">Donors & Items</div>
+                <p class="phase-desc">The four-layer donor universe model. Who to ask, in what order, and exactly what to say in your outreach.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="phase-node fade-up delay-3" role="listitem">
+            <div class="phase-dot" aria-hidden="true">
+              <span class="phase-num">03</span>
+              <span class="phase-icon">🎨</span>
+            </div>
+            <div class="phase-content">
+              <div class="phase-card">
+                <div class="phase-name">Auction Design</div>
+                <p class="phase-desc">Item naming formulas, pricing strategy, bundling tactics, and photography guidelines that drive bids.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="phase-node fade-up delay-4" role="listitem">
+            <div class="phase-dot" aria-hidden="true">
+              <span class="phase-num">04</span>
+              <span class="phase-icon">📣</span>
+            </div>
+            <div class="phase-content">
+              <div class="phase-card">
+                <div class="phase-name">Visibility</div>
+                <p class="phase-desc">Social campaigns, email sequences, and community buzz to get parents engaged and bidding before the event.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="phase-node fade-up delay-5" role="listitem">
+            <div class="phase-dot" aria-hidden="true">
+              <span class="phase-num">05</span>
+              <span class="phase-icon">⚡</span>
+            </div>
+            <div class="phase-content">
+              <div class="phase-card">
+                <div class="phase-name">Event Execution</div>
+                <p class="phase-desc">Live auction management, real-time bid monitoring, and tactics to push momentum in the final hours.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="phase-node fade-up delay-6" role="listitem">
+            <div class="phase-dot" aria-hidden="true">
+              <span class="phase-num">06</span>
+              <span class="phase-icon">✅</span>
+            </div>
+            <div class="phase-content">
+              <div class="phase-card">
+                <div class="phase-name">Wrap Up</div>
+                <p class="phase-desc">Winner communications, donor thank-yous, data capture, and setting up your next auction for an even bigger result.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── WHAT'S INSIDE ─────────────────────────── -->
+    <section id="inside" aria-labelledby="inside-headline">
+      <div class="container">
+        <div class="inside-header fade-up">
+          <p class="section-eyebrow">Inside the playbook</p>
+          <h2 class="section-headline" id="inside-headline">What's inside</h2>
+          <p class="section-sub">Everything you need to run an auction that exceeds its goal. No fluff, no filler.</p>
+        </div>
+
+        <div class="checklist" role="list" aria-label="Playbook contents">
+
+          <div class="check-item fade-up delay-1" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>The complete six-phase auction system</strong>
+              Start-to-finish structure so nothing falls through the cracks.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-2" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>30-day and 10-day emergency timelines</strong>
+              Whether you planned ahead or got volunteered last week.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-3" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>Donor outreach email templates</strong>
+              Copy-paste ready. Written to actually get replies.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-4" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>Four-layer donor universe model</strong>
+              A systematic way to find donors you didn't know you had.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-1" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>Item naming and pricing formulas</strong>
+              Stop guessing. Price items to sell and maximize revenue.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-2" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>Photography and listing guidelines</strong>
+              Better photos, better descriptions, more bids.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-3" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>Seven-stage item lifecycle tracker</strong>
+              Know exactly where every item stands from ask to delivery.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-4" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>Post-auction wrap-up checklist</strong>
+              Close the loop right. Build donor relationships for next year.
+            </div>
+          </div>
+
+          <div class="check-item fade-up delay-1" role="listitem">
+            <div class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 6L5 9L10 3" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="check-text">
+              <strong>Real results from 3 auctions ($19,718 raised)</strong>
+              Not theory. A system built from what actually worked.
+            </div>
+          </div>
+
+        </div>
+
+        <div class="inside-cta fade-up">
+          <a
+            href="https://payhip.com/b/vMpeL"
+            class="btn btn-primary"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="font-size:1rem; padding: 14px 36px; min-height:56px;"
+          >
+            Download the Free Playbook
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ────────────────────────────── PROOF ──────────────────────────── -->
+    <section id="proof" aria-labelledby="proof-headline">
+      <div class="container">
+        <div class="proof-header fade-up">
+          <p class="section-eyebrow">Proof</p>
+          <h2 class="section-headline" id="proof-headline">Real results. Real school. No fluff.</h2>
+          <p class="section-sub" style="text-align:center; max-width:480px; margin: 0 auto;">
+            Garden Avenue PS, Toronto. Run by one parent. Raised on a shoestring.
+          </p>
+        </div>
+
+        <div class="proof-cards">
+
+          <div class="proof-card fade-up delay-1">
+            <div class="proof-auction-name">Spring Fun Fair — May 2025</div>
+            <div class="proof-raised">$10,464</div>
+            <div class="proof-raised-label">raised</div>
+            <div class="proof-metrics">
+              <div class="proof-metric">
+                <div class="proof-metric-value">97</div>
+                <div class="proof-metric-label">Items</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-value">139%</div>
+                <div class="proof-metric-label">Of goal</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-value">$7,500</div>
+                <div class="proof-metric-label">Goal</div>
+              </div>
+            </div>
+            <div class="proof-goal-bar" aria-hidden="true">
+              <div class="proof-goal-fill" style="--fill-width: 100%;" data-fill="100%"></div>
+            </div>
+            <div class="proof-goal-label" aria-hidden="true">
+              <span>$0</span><span>139% of $7,500 goal</span>
+            </div>
+          </div>
+
+          <div class="proof-card fade-up delay-2">
+            <div class="proof-auction-name">Holiday Auction — 2025</div>
+            <div class="proof-raised">$5,127</div>
+            <div class="proof-raised-label">raised</div>
+            <div class="proof-metrics">
+              <div class="proof-metric">
+                <div class="proof-metric-value">40</div>
+                <div class="proof-metric-label">Items</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-value">102%</div>
+                <div class="proof-metric-label">Of goal</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-value">$5,000</div>
+                <div class="proof-metric-label">Goal</div>
+              </div>
+            </div>
+            <div class="proof-goal-bar" aria-hidden="true">
+              <div class="proof-goal-fill" style="--fill-width: 100%;" data-fill="100%"></div>
+            </div>
+            <div class="proof-goal-label" aria-hidden="true">
+              <span>$0</span><span>102% of $5,000 goal</span>
+            </div>
+          </div>
+
+          <div class="proof-card featured fade-up delay-3">
+            <div class="proof-auction-name">Combined Total — 3 Auctions</div>
+            <div class="proof-raised">$19,718</div>
+            <div class="proof-raised-label">total raised</div>
+            <div class="proof-metrics">
+              <div class="proof-metric">
+                <div class="proof-metric-value">188</div>
+                <div class="proof-metric-label">Total items</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-value">97%</div>
+                <div class="proof-metric-label">Sell-through</div>
+              </div>
+              <div class="proof-metric">
+                <div class="proof-metric-value">3</div>
+                <div class="proof-metric-label">Auctions</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────── ABOUT ──────────────────────────── -->
+    <section id="about" aria-labelledby="about-headline">
+      <div class="container">
+        <div class="about-inner fade-up">
+          <div class="about-avatar" aria-hidden="true">DK</div>
+          <div>
+            <div class="about-label">Built by</div>
+            <h2 class="about-name" id="about-headline">Daniel Kohler</h2>
+            <p class="about-bio">
+              Parent volunteer at Garden Avenue PS in Toronto's Roncesvalles neighbourhood. Ran all three auctions largely solo — from donor outreach to item pickup to post-event wrap. Background in digital strategy and AdTech. Now building tools to help other parents do the same, without the late-night panic.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────── COURSE TEASER ──────────────────────────── -->
+    <section id="course" aria-labelledby="course-headline">
+      <div class="container">
+        <div class="course-inner fade-up">
+          <div class="course-card">
+            <span class="course-coming-badge" aria-label="Status: Coming soon">
+              ⚡ Coming Soon
+            </span>
+            <h2 class="course-headline" id="course-headline">The full course<br>is coming.</h2>
+            <p class="course-desc">
+              Video modules, templates, coaching calls, and a private community. Everything in the playbook, plus hands-on guidance through every phase.
+            </p>
+            <div class="course-price-block" aria-label="Founding member price: $97, only 50 spots">
+              <div class="course-price">$97</div>
+              <div class="course-price-meta">
+                <div class="course-price-label">Founding member rate</div>
+                <div class="course-price-note">Only 50 spots · Price goes up at launch</div>
+              </div>
+            </div>
+            <br>
+            <a
+              href="https://payhip.com/b/vMpeL"
+              class="btn btn-outline-green"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="font-size:1rem; padding: 14px 36px; min-height:56px;"
+            >
+              Join the waitlist
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────── FINAL CTA ──────────────────────────────── -->
+    <section id="final-cta" aria-labelledby="final-cta-headline">
+      <div class="container">
+        <div class="final-cta-inner">
+          <h2 class="final-headline fade-up" id="final-cta-headline">Stop winging it.</h2>
+          <p class="final-sub fade-up delay-1">The playbook is free. The results are real. Download it now.</p>
+          <div class="final-btn-wrap fade-up delay-2">
+            <div class="final-btn-glow" aria-hidden="true"></div>
+            <a
+              href="https://payhip.com/b/vMpeL"
+              class="btn btn-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="font-size:1.125rem; padding: 18px 48px; min-height:60px; position:relative; z-index:1;"
+              aria-label="Get the Free Playbook (opens Payhip in new tab)"
+            >
+              Get the Free Playbook
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ────────────────────────────── FOOTER ──────────────────────────── -->
+  <footer id="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-copy">© 2026 Auction Atlas</div>
+        <div class="footer-links">
+          <a href="#" aria-label="Privacy Policy">Privacy</a>
+          <a href="#" aria-label="Terms of Service">Terms</a>
+        </div>
+        <div class="footer-made">Made in Toronto</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Nav: glassmorphism on scroll ──────────────────────────────────────
+    const nav = document.getElementById('nav');
+    let lastScrollY = 0;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y > 20) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+      lastScrollY = y;
+    }, { passive: true });
+
+    // ── IntersectionObserver: fade-up entrance animations ────────────────
+    const fadeEls = document.querySelectorAll('.fade-up:not(.visible)');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    fadeEls.forEach(el => observer.observe(el));
+
+    // ── Progress bar animation on scroll into view ────────────────────────
+    const barObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animated');
+            barObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+    document.querySelectorAll('.proof-goal-fill').forEach(bar => barObserver.observe(bar));
+
+    // ── Smooth scroll for anchor links ───────────────────────────────────
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
